@@ -18,6 +18,13 @@ export class AgentCopApi implements ICredentialType {
 
 	properties: INodeProperties[] = [
 		{
+			displayName:
+				'Needs a free Agent Cop account: <a href="https://app.agent-cop.com/signup" target="_blank">sign up</a>, add an agent with your model\'s key, then paste the agent\'s key below.',
+			name: 'notice',
+			type: 'notice',
+			default: '',
+		},
+		{
 			displayName: 'API Key',
 			name: 'apiKey',
 			type: 'string',
@@ -25,7 +32,7 @@ export class AgentCopApi implements ICredentialType {
 			required: true,
 			default: '',
 			placeholder: 'e.g. cop-...',
-			hint: 'From app.agent-cop.com: sign up, add an agent, copy its key',
+			hint: 'Starts with cop-',
 		},
 		{
 			displayName: 'Base URL',

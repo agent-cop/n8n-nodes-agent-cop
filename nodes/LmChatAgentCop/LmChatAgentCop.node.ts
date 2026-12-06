@@ -10,6 +10,9 @@ import { supplyModel } from '@n8n/ai-node-sdk';
 
 const CLIENT = 'n8n';
 
+// Free models first: OpenRouter names them "...:free".
+const isFree = (id: string) => /:free$/i.test(id);
+
 type Options = {
 	temperature?: number;
 	maxTokens?: number;
@@ -32,7 +35,7 @@ async function getModels(
 		.map((model) => model.id)
 		.filter((id): id is string => typeof id === 'string' && id.length > 0)
 		.filter((id) => !filter || id.toLowerCase().includes(filter.toLowerCase()))
-		.sort();
+		.sort((a, b) => Number(!isFree(a)) - Number(!isFree(b)) || a.localeCompare(b));
 	return { results: ids.map((id) => ({ name: id, value: id })) };
 }
 
@@ -44,7 +47,7 @@ export class LmChatAgentCop implements INodeType {
 		group: ['transform'],
 		version: [1],
 		subtitle: '={{$parameter["mode"] === "blocking" ? "Blocking" : "Audit"}}',
-		description: 'Your model, with every call, tool call and tool result judged by Cop',
+		description: 'Any model you choose, secured by Cop',
 		defaults: {
 			name: 'Agent Cop Chat Model',
 		},
