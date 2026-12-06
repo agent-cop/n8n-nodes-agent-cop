@@ -1,0 +1,112 @@
+{
+  "name": "AI Agent under watch by Cop",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "id": "chattrig01",
+      "webhookId": "agent-under-watch"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You help the user with web pages: fetch them and answer in a few lines."
+        }
+      },
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        300
+      ],
+      "id": "agent00001"
+    },
+    {
+      "parameters": {
+        "mode": "audit",
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "name": "Agent Cop Chat Model",
+      "type": "n8n-nodes-agent-cop.lmChatAgentCop",
+      "typeVersion": 1,
+      "position": [
+        460,
+        520
+      ],
+      "id": "copmodel01",
+      "credentials": {
+        "agentCopApi": {
+          "id": "",
+          "name": "Agent Cop account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetches a web page and returns its text.",
+        "url": "={{ $fromAI('url', 'The full URL of the page to fetch', 'string') }}",
+        "options": {}
+      },
+      "name": "Fetch page",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        520
+      ],
+      "id": "fetchpage1"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Cop Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch page": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,28 @@
+{
+	"node": "n8n-nodes-agent-cop.lmChatAgentCop",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": [
+		"AI"
+	],
+	"subcategories": {
+		"AI": [
+			"Language Models"
+		],
+		"Language Models": [
+			"Chat Models (Recommended)"
+		]
+	},
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/agent-cop/n8n-nodes-agent-cop#get-your-key"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/agent-cop/n8n-nodes-agent-cop#readme"
+			}
+		]
+	}
+}
