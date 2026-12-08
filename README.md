@@ -1,20 +1,22 @@
 # n8n-nodes-agent-cop
 
-Any model you choose, secured by Cop. **Agent Cop Chat Model** goes in the AI Agent's **Chat Model** slot, like any chat model. Cop judges every model call, tool call and tool result, then lets the answer through, flags it, or stops the risky action.
+Any model you choose, secured by Cop. **Agent Cop Chat Model** goes in the AI Agent's **Chat Model** slot, like any chat model. Cop judges every model call, tool call and tool result, then lets the answer through, flags it, or stops the risky action. Your model key stays in n8n.
 
 It needs a free Agent Cop account.
 
 ## Get your key
 
 1. Sign up at [app.agent-cop.com](https://app.agent-cop.com/signup).
-2. Add an agent and give Cop your provider key (OpenAI, OpenRouter, Groq, or any OpenAI-compatible API). With OpenRouter, you can pick from hundreds of models, free ones included.
-3. Copy the agent's `cop-` key.
+2. Add an agent and copy its `cop-` key.
 
 ## Set it up in n8n
 
 1. Under your AI Agent, click **+** below **Chat Model** and search **Cop**. It is not in the "What happens next?" list: like every chat model, it only shows in that slot.
-2. Create an **Agent Cop API** credential and paste the `cop-` key. Leave **Base URL** as it is, unless you run Cop self-hosted: then use your Cop's address, ending in `/v1`.
-3. Choose the **Mode**, then run the workflow:
+2. Create an **Agent Cop API** credential:
+   - **Agent Cop Key**: the agent's `cop-` key.
+   - **Model Provider**: OpenRouter, OpenAI, Anthropic, Google Gemini, Groq, Mistral, DeepSeek, xAI, Together AI, Ollama, or any OpenAI-compatible API (Custom).
+   - **Model Provider Key**: your usual key. It stays in n8n and is never sent to Agent Cop.
+3. Pick a **Model** and a **Mode**, then run the workflow:
    - **Audit** (default): Cop flags risky actions and stops nothing.
    - **Blocking**: Cop stops risky actions, and the agent carries on with the rest of its task.
 
@@ -30,7 +32,9 @@ The mode belongs to the node: app.agent-cop.com shows it as "set in n8n". An age
 
 ## Models
 
-Cop forwards each call to the provider you gave it for the agent, in the OpenAI Chat Completions format. The model list comes from that provider, free models first. To use Claude, give Cop an OpenRouter key.
+The model list comes from your provider, free models first (with OpenRouter, hundreds of models, free ones included). The node speaks OpenAI's Chat Completions format, which every provider in the list accepts.
+
+Prefer to keep the key with Agent Cop? Choose **Key Kept by Agent Cop** as the provider, and give Cop your key on app.agent-cop.com.
 
 ## Install
 
@@ -40,7 +44,9 @@ n8n 2.10 or later. Tested with n8n 3.4.3.
 
 ## What leaves your n8n
 
-The agent's requests and your provider's answers go to Agent Cop. Cop calls your provider with the key you gave it, judges both sides, and keeps what it receives to improve its rules. See the [privacy page](https://agent-cop.com/privacy/).
+Your n8n calls your provider with your key. Then the agent's request and your provider's answer go to Agent Cop, with the `cop-` key only: Cop judges both sides, sends back what to pass on, and keeps what it receives to improve its rules. See the [privacy page](https://agent-cop.com/privacy/).
+
+If Agent Cop can't be reached, the answer goes on unchecked; an action already held for your decision stays locked if the decision is lost on the way.
 
 ## License
 

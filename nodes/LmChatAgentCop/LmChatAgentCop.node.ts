@@ -5,8 +5,11 @@ import type {
 	INodeTypeDescription,
 	ISupplyDataFunctions,
 } from 'n8n-workflow';
-import { NodeConnectionTypes } from 'n8n-workflow';
+import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { supplyModel } from '@n8n/ai-node-sdk';
+
+import { AgentCopChatModel, type Reply } from './model';
+import { copUrl, goesToCop, providerUrl } from './providers';
 
 const CLIENT = 'n8n';
 
@@ -25,14 +28,14 @@ async function getModels(
 	filter?: string,
 ): Promise<INodeListSearchResult> {
 	const credentials = await this.getCredentials('agentCopApi');
-	const base = String(credentials.url || 'https://app.agent-cop.com/v1').replace(/\/+$/, '');
+	// The models of the provider: asked with the provider key, or through Agent Cop when it keeps the key
 	const response = (await this.helpers.httpRequestWithAuthentication.call(this, 'agentCopApi', {
 		method: 'GET',
-		url: `${base}/models`,
+		url: `${providerUrl(credentials)}/models`,
 		json: true,
-	})) as { data?: Array<{ id?: string }> };
+	})) as { data?: Array<{ id?: string; name?: string }> };
 	const ids = (response.data ?? [])
-		.map((model) => model.id)
+		.map((model) => model.id ?? model.name)
 		.filter((id): id is string => typeof id === 'string' && id.length > 0)
 		.filter((id) => !filter || id.toLowerCase().includes(filter.toLowerCase()))
 		.sort((a, b) => Number(!isFree(a)) - Number(!isFree(b)) || a.localeCompare(b));
@@ -93,7 +96,7 @@ export class LmChatAgentCop implements INodeType {
 				displayName: 'Model',
 				name: 'model',
 				type: 'resourceLocator',
-				default: { mode: 'list', value: 'gpt-4.1-mini' },
+				default: { mode: 'list', value: '' },
 				required: true,
 				modes: [
 					{
@@ -112,7 +115,7 @@ export class LmChatAgentCop implements INodeType {
 						placeholder: 'e.g. gpt-4.1-mini',
 					},
 				],
-				description: "A model of the provider you gave Cop for this agent",
+				description: 'A model of the provider set in the Agent Cop credential',
 			},
 			{
 				displayName: 'Options',
@@ -166,10 +169,45 @@ export class LmChatAgentCop implements INodeType {
 		const mode = this.getNodeParameter('mode', itemIndex, 'audit') as string;
 		const model = this.getNodeParameter('model', itemIndex, '', { extractValue: true }) as string;
 		const options = this.getNodeParameter('options', itemIndex, {}) as Options;
+		const node = this.getNode();
+		if (!model) {
+			throw new NodeOperationError(node, 'Pick a model in the Model field.');
+		}
+
+		if (credentials.provider && credentials.provider !== 'agentcop') {
+			// The provider key stays in n8n: the node calls the provider, then Agent Cop judges the request and the answer
+			const send = async (url: string, body: object, timeout: number): Promise<Reply> => {
+				const toCop = goesToCop(credentials, url);
+				const response = (await this.helpers.httpRequestWithAuthentication.call(this, 'agentCopApi', {
+					method: 'POST',
+					url,
+					body,
+					json: true,
+					timeout,
+					headers: toCop ? { 'X-Cop-Mode': mode, 'X-Cop-Client': CLIENT } : {},
+					returnFullResponse: true,
+					ignoreHttpStatusErrors: true,
+				})) as { statusCode: number; body: unknown };
+				return { status: response.statusCode, body: response.body };
+			};
+			const chat = new AgentCopChatModel(model, {
+				providerUrl: providerUrl(credentials),
+				copUrl: copUrl(credentials),
+				mode,
+				client: CLIENT,
+				send,
+				fail: (message: string) => new NodeOperationError(node, message),
+				temperature: options.temperature,
+				maxTokens: options.maxTokens !== undefined && options.maxTokens > 0 ? options.maxTokens : undefined,
+				timeout: options.timeout ?? 120000,
+				maxRetries: options.maxRetries ?? 2,
+			});
+			return supplyModel(this, chat);
+		}
 
 		return supplyModel(this, {
 			type: 'openai',
-			baseUrl: String(credentials.url || 'https://app.agent-cop.com/v1').replace(/\/+$/, ''),
+			baseUrl: copUrl(credentials),
 			apiKey: credentials.apiKey as string,
 			model,
 			useResponsesApi: false,

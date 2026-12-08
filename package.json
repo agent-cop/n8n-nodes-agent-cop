@@ -1,7 +1,7 @@
 {
 	"name": "n8n-nodes-agent-cop",
-	"version": "1.7.4",
-	"description": "Agent Cop Chat Model for n8n: any model you choose, secured by Cop. Every model call, tool call and tool result of your AI Agent judged, in Audit or Blocking.",
+	"version": "1.8.0",
+	"description": "Agent Cop Chat Model for n8n: any model you choose, secured by Cop, your model key kept in n8n. Every model call, tool call and tool result of your AI Agent judged, in Audit or Blocking.",
 	"license": "MIT",
 	"homepage": "https://agent-cop.com",
 	"keywords": [
