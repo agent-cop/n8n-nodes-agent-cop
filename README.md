@@ -2,7 +2,7 @@
 
 Any model you choose, secured by Cop. **Agent Cop Chat Model** goes in the AI Agent's **Chat Model** slot, like any chat model. Cop judges every model call, tool call and tool result, then lets the answer through, flags it, or stops the risky action. Your model key stays in n8n.
 
-It needs a free Agent Cop account.
+It needs a free Agent Cop account. Step-by-step guide with screens: [agent-cop.com/n8n-node](https://agent-cop.com/n8n-node/).
 
 ## Get your key
 

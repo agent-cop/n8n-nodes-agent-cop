@@ -61,7 +61,7 @@ export class LmChatAgentCop implements INodeType {
 				'Language Models': ['Chat Models (Recommended)'],
 			},
 			resources: {
-				primaryDocumentation: [{ url: 'https://github.com/agent-cop/n8n-nodes-agent-cop#readme' }],
+				primaryDocumentation: [{ url: 'https://agent-cop.com/n8n-node/' }],
 			},
 		},
 		inputs: [],

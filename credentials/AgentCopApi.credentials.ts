@@ -18,7 +18,7 @@ export class AgentCopApi implements ICredentialType {
 
 	icon: Icon = { light: 'file:../icons/agent-cop.svg', dark: 'file:../icons/agent-cop.dark.svg' };
 
-	documentationUrl = 'https://github.com/agent-cop/n8n-nodes-agent-cop#get-your-key';
+	documentationUrl = 'https://agent-cop.com/n8n-node/#key';
 
 	properties: INodeProperties[] = [
 		{

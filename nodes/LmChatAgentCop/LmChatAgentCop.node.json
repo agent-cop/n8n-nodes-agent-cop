@@ -16,12 +16,12 @@
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://github.com/agent-cop/n8n-nodes-agent-cop#get-your-key"
+				"url": "https://agent-cop.com/n8n-node/#key"
 			}
 		],
 		"primaryDocumentation": [
 			{
-				"url": "https://github.com/agent-cop/n8n-nodes-agent-cop#readme"
+				"url": "https://agent-cop.com/n8n-node/"
 			}
 		]
 	}
