@@ -13,7 +13,8 @@ import {
 // The provider key stays in n8n: the node calls the provider itself, then sends the request and the provider's answer to
 // Agent Cop's /v1/cop/judge, the same contract as the public relay (github.com/agent-cop/cop). Agent Cop sends back the
 // answer to pass on, with the blocked actions taken out, and sometimes what to ask the model again so the agent carries
-// on with the rest of its task.
+// on with the rest of its task. The request also goes to Agent Cop's /v1/cop/presend as it goes to the provider, so
+// Agent Cop's checks start while the provider answers (1.9.0, as relay 0.5.0).
 
 const CONTINUE_MAX = 2; // times the model is asked again after Agent Cop blocked every action of an answer
 const HELD_AFTER = 20_000; // ms: a judgement lost after this long was an action held for its owner, never let through
@@ -228,6 +229,13 @@ export class AgentCopChatModel extends BaseChatModel<ChatModelConfig> {
 		throw s.fail(`Your model provider didn't answer${last.status ? ` (${last.status})` : ''}${said ? `: ${said}` : ''}. Try again in a moment.`);
 	}
 
+	/** The request goes to Agent Cop as it goes to the provider: its checks start now. Never in the way: not awaited, and a
+	 * failure here changes nothing, the judge decides. */
+	private presend(request: Json): void {
+		const s = this.settings;
+		s.send(`${s.copUrl}/cop/presend`, { format: 'openai', request }, 5_000).catch(() => undefined);
+	}
+
 	private async judge(request: Json, answer: OpenAIAnswer): Promise<Verdict | 'unchecked'> {
 		const s = this.settings;
 		let reply: Reply;
@@ -245,6 +253,7 @@ export class AgentCopChatModel extends BaseChatModel<ChatModelConfig> {
 
 	async generate(messages: Message[], config?: ChatModelConfig): Promise<GenerateResult> {
 		let sent = this.body(messages, config);
+		this.presend(sent);
 		const answer = await this.callProvider(sent);
 		const t0 = Date.now();
 		let verdict = await this.judge(sent, answer);

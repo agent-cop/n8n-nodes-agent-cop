@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0
+
+- Agent Cop starts its checks while your provider answers: the node sends the request to Agent Cop at the same time as to your provider, so a blocked answer comes back sooner. Never in the way: if that early copy fails, nothing changes.
+
 ## 1.8.0
 
 - Your model key stays in n8n: pick your provider in the Agent Cop credential (OpenRouter, OpenAI, Anthropic, Google Gemini, Groq, Mistral, DeepSeek, xAI, Together AI, Ollama, or any OpenAI-compatible API) and paste your key there. The node calls your provider, then Agent Cop judges the request and the answer.
