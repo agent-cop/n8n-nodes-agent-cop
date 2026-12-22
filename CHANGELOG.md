@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+
+- Node codex file: only the fields n8n supports.
+
 ## 1.8.0
 
 - Your model key stays in n8n: pick your provider in the Agent Cop credential (OpenRouter, OpenAI, Anthropic, Google Gemini, Groq, Mistral, DeepSeek, xAI, Together AI, Ollama, or any OpenAI-compatible API) and paste your key there. The node calls your provider, then Agent Cop judges the request and the answer.
